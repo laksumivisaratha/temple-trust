@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #FAF7F0;
+    color: #1F2421;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle temple lotus/mandala background pattern */
+.temple-pattern-bg {
+  background-color: #0F3D2E;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(197, 155, 39, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(217, 119, 36, 0.14) 0%, transparent 45%),
+    linear-gradient(135deg, #09281E 0%, #0F3D2E 50%, #144D3B 100%);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F0E9DA;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #185944;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0F3D2E;
+}

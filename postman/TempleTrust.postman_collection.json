@@ -1,0 +1,557 @@
+{
+  "info": {
+    "name": "TempleTrust API Collection",
+    "_postman_id": "a7f8c2d1-4b3e-4c99-9a0b-templetrust01",
+    "description": "Complete API testing collection for TempleTrust: Auth & RBAC, Temples, Razorpay Donation Verification, Dual-Control Expense Approvals, Festivals, Financial Reports, and Auditor Checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "BASE_URL", "value": "http://localhost:5000" },
+    { "key": "TOKEN", "value": "" },
+    { "key": "ADMIN_TOKEN", "value": "" },
+    { "key": "ADMIN2_TOKEN", "value": "" },
+    { "key": "AUDITOR_TOKEN", "value": "" },
+    { "key": "TEMPLE_ID", "value": "" },
+    { "key": "FESTIVAL_ID", "value": "" },
+    { "key": "DONATION_ID", "value": "" },
+    { "key": "ORDER_ID", "value": "" },
+    { "key": "EXPENSE_ID", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Health & Auth",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/health"
+          }
+        },
+        {
+          "name": "Register Devotee (Positive)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Karthik Raman\",\n  \"email\": \"karthik.test@templetrust.org\",\n  \"password\": \"Password@123\",\n  \"phone\": \"+91 98400 99887\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login Devotee (Sets TOKEN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "if (res.token) pm.environment.set('TOKEN', res.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"devotee@templetrust.org\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login Primary Admin (Sets ADMIN_TOKEN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "if (res.token) pm.environment.set('ADMIN_TOKEN', res.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@templetrust.org\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login Secondary Admin (Sets ADMIN2_TOKEN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) pm.environment.set('ADMIN2_TOKEN', res.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"trustee@templetrust.org\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login Auditor (Sets AUDITOR_TOKEN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) pm.environment.set('AUDITOR_TOKEN', res.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"auditor@templetrust.org\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Get Authenticated Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": "{{BASE_URL}}/api/auth/profile"
+          }
+        },
+        {
+          "name": "Get Profile Unauthenticated (Negative 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Rejects unauthenticated 401', () => pm.response.to.have.status(401));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/auth/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Temples",
+      "item": [
+        {
+          "name": "List Temples (Sets TEMPLE_ID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "if (res.temples && res.temples.length > 0) pm.environment.set('TEMPLE_ID', res.temples[0]._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/temples?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Get Temple Details",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/temples/{{TEMPLE_ID}}"
+          }
+        },
+        {
+          "name": "Create Temple as Devotee (Negative RBAC 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Blocks devotee 403', () => pm.response.to.have.status(403));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Unauthorized Temple\",\n  \"location\": \"Chennai\",\n  \"description\": \"Should be rejected\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/temples"
+          }
+        },
+        {
+          "name": "Create Temple as Admin (Positive 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kanchipuram Ekambareswarar Seva Trust\",\n  \"location\": \"Kanchipuram, Tamil Nadu\",\n  \"address\": \"Periya Kanchipuram, Tamil Nadu 631502\",\n  \"deity\": \"Lord Ekambareswarar\",\n  \"description\": \"Heritage conservation and Annadhanam trust in Kanchipuram.\",\n  \"contactDetails\": { \"phone\": \"+91 44 2722 2084\", \"trusteeName\": \"Raghavan Sundaram\" }\n}"
+            },
+            "url": "{{BASE_URL}}/api/temples"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Donations & Payment Verification",
+      "item": [
+        {
+          "name": "Create Donation Order (Sets DONATION_ID & ORDER_ID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Starts as pending', () => pm.expect(res.donation.paymentStatus).to.eql('pending'));",
+                  "pm.environment.set('DONATION_ID', res.donation._id);",
+                  "pm.environment.set('ORDER_ID', res.order.orderId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"templeId\": \"{{TEMPLE_ID}}\",\n  \"amount\": 2501,\n  \"purpose\": \"Annadhanam\",\n  \"anonymous\": false,\n  \"notes\": \"Postman test donation\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/donations"
+          }
+        },
+        {
+          "name": "Verify Payment with Tampered Signature (Negative 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Rejects invalid signature 400', () => pm.response.to.have.status(400));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"donationId\": \"{{DONATION_ID}}\",\n  \"razorpay_order_id\": \"{{ORDER_ID}}\",\n  \"razorpay_payment_id\": \"pay_fake_123\",\n  \"razorpay_signature\": \"tampered_invalid_signature\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/donations/verify"
+          }
+        },
+        {
+          "name": "Complete Sandbox Test Payment (Positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Verified status', () => pm.expect(res.donation.paymentStatus).to.eql('verified'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"donationId\": \"{{DONATION_ID}}\",\n  \"orderId\": \"{{ORDER_ID}}\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/donations/sandbox-complete"
+          }
+        },
+        {
+          "name": "Duplicate Verification Attempt (Negative 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Prevents duplicate verification 409', () => pm.response.to.have.status(409));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"donationId\": \"{{DONATION_ID}}\",\n  \"orderId\": \"{{ORDER_ID}}\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/donations/sandbox-complete"
+          }
+        },
+        {
+          "name": "Get My Donations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": "{{BASE_URL}}/api/donations/my-donations"
+          }
+        },
+        {
+          "name": "Download PDF Donation Receipt",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": "{{BASE_URL}}/api/donations/{{DONATION_ID}}/receipt"
+          }
+        },
+        {
+          "name": "Public Donations Ledger (Verified & Anonymized)",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/donations?page=1&limit=10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Expenses & Dual-Control Approval",
+      "item": [
+        {
+          "name": "Submit Expense as Admin 1 (Sets EXPENSE_ID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Pending Verification', () => pm.expect(res.expense.status).to.eql('Pending Verification'));",
+                  "pm.environment.set('EXPENSE_ID', res.expense._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "templeId", "value": "{{TEMPLE_ID}}", "type": "text" },
+                { "key": "category", "value": "Pooja Materials", "type": "text" },
+                { "key": "title", "value": "Postman Test Camphor & Lamp Oil", "type": "text" },
+                { "key": "amount", "value": "4500", "type": "text" },
+                { "key": "description", "value": "Monthly sanctum lamp oil and camphor procurement", "type": "text" }
+              ]
+            },
+            "url": "{{BASE_URL}}/api/expenses"
+          }
+        },
+        {
+          "name": "Self-Approve Own Expense as Admin 1 (Negative 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Blocks self-approval 403', () => pm.response.to.have.status(403));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"remarks\": \"Attempting self approval\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/expenses/{{EXPENSE_ID}}/approve"
+          }
+        },
+        {
+          "name": "Approve Expense as Admin 2 (Positive 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Approved', () => pm.expect(res.expense.status).to.eql('Approved'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ADMIN2_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"remarks\": \"Verified vendor receipt and approved by secondary trustee.\"\n}"
+            },
+            "url": "{{BASE_URL}}/api/expenses/{{EXPENSE_ID}}/approve"
+          }
+        },
+        {
+          "name": "Auditor Attempt Expense Mutation (Negative 403 Read-Only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Auditor is read-only 403', () => pm.response.to.have.status(403));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{AUDITOR_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{BASE_URL}}/api/expenses/{{EXPENSE_ID}}/reject"
+          }
+        },
+        {
+          "name": "List Approved Public Expenses",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/expenses"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Festivals, Reports & Auditor",
+      "item": [
+        {
+          "name": "List Festivals (Sets FESTIVAL_ID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.festivals && res.festivals.length > 0) pm.environment.set('FESTIVAL_ID', res.festivals[0]._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/festivals"
+          }
+        },
+        {
+          "name": "Get Festival Details",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/festivals/{{FESTIVAL_ID}}"
+          }
+        },
+        {
+          "name": "Dashboard Overview",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/dashboard/overview"
+          }
+        },
+        {
+          "name": "Financial Transparency Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/reports/summary"
+          }
+        },
+        {
+          "name": "Get Monthly Report",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/reports/monthly?month=12&year=2026&templeId=all"
+          }
+        },
+        {
+          "name": "Download Monthly Report PDF",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/reports/download?format=pdf&month=12&year=2026"
+          }
+        },
+        {
+          "name": "Auditor Discrepancy Check (AUDITOR_TOKEN)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{AUDITOR_TOKEN}}" }],
+            "url": "{{BASE_URL}}/api/reports/audit-check"
+          }
+        }
+      ]
+    }
+  ]
+}
